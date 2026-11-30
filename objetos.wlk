@@ -36,6 +36,8 @@ class ElementoEscenario {
     method otrosObjetosEn(pos) {
         return game.getObjectsIn(pos).filter({ objeto => objeto != self })
     }
+
+    method alEntrarEnemigo(enemigo) {}
 }
 
 class ItemRecolectable inherits ElementoEscenario {

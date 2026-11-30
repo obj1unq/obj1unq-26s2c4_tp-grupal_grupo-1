@@ -350,22 +350,25 @@ class Proyectil inherits ElementoEscenario {
 
     method avanzar() {
         if (activo) {
-            const siguiente = direccion.posicionAlLado(position)
-            if (not tablero.dentro(siguiente)) {
-                self.finalizarImpacto()
-            } else if (self.hayImpactoEn(siguiente)) {
-                position = siguiente
+            if (self.hayImpactoEn(position)) {
                 self.impactar()
             } else {
-                position = siguiente
+                const siguiente = direccion.posicionAlLado(position)
+                if (not tablero.dentro(siguiente)) {
+                    self.finalizarImpacto()
+                } else if (self.hayImpactoEn(siguiente)) {
+                    position = siguiente
+                    self.impactar()
+                } else {
+                    position = siguiente
+                }
             }
         }
     }
 
     method hayImpactoEn(pos) {
-        return game.getObjectsIn(pos).any({ objeto => objeto.detieneProyectil() })
+        return self.otrosObjetosEn(pos).any({ objeto => objeto.detieneProyectil() })
     }
-
     method impactar() {
         if (activo) {
             self.otrosObjetosEn(position).forEach({ objeto => objeto.recibirAtaque(self.danio()) })
@@ -375,8 +378,7 @@ class Proyectil inherits ElementoEscenario {
 
     override method alChocarCon(personaje) {
         if (activo) {
-            personaje.recibirAtaque(self.danio())
-            self.finalizarImpacto()
+            self.impactarContra(personaje)
         }
     }
 
@@ -391,6 +393,16 @@ class Proyectil inherits ElementoEscenario {
         self.quitarDelTablero()
     }
 
+    override method alEntrarEnemigo(enemigo) {
+        if (activo and not enemigo.estaVencido() and enemigo.detieneProyectil()) {
+            self.impactarContra(enemigo)
+        }
+    }
+
+    method impactarContra(personaje) {
+        personaje.recibirAtaque(self.danio())
+        self.finalizarImpacto()
+    }
 }
 
 class Flecha inherits Proyectil {

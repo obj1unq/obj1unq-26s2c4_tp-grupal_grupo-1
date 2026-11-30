@@ -92,8 +92,13 @@ class Enemigo inherits Personaje {
     method desplazarse() {
         if (tablero.hayDireccionLibre(position)) {
             direccionActual = self.direccionElegida()
-            position = direccionActual.posicionAlLado(position)
+            self.moverA(direccionActual.posicionAlLado(position))
         }
+    }
+
+    method moverA(nuevaPosicion) {
+        position = nuevaPosicion
+        self.otrosObjetosEn(position).forEach({ objeto => objeto.alEntrarEnemigo(self) })
     }
 
     method direccionElegida() = self.direccionHaciaObjetivo()
@@ -216,8 +221,8 @@ class Murcielago inherits Enemigo {
     method volarHaciaObjetivo() {
         if (not self.direccionesDeVuelo().isEmpty()) {
             direccionActual = self.direccionElegida()
-            position = direccionActual.posicionAlLado(position)
-            if (position == objetivo.position()) {
+            self.moverA(direccionActual.posicionAlLado(position))
+            if (not self.estaVencido() and position == objetivo.position()) {
                 self.tocarA(objetivo)
             }
         }
@@ -226,10 +231,10 @@ class Murcielago inherits Enemigo {
     method pasarDeLargo() {
         const siguientePos = direccionActual.posicionAlLado(position)
         if (tablero.puedeIr(siguientePos)) {
-            position = siguientePos
+            self.moverA(siguientePos)
         } else if (tablero.hayDireccionLibre(position)) {
             direccionActual = tablero.direccionesLibres(position).anyOne()
-            position = direccionActual.posicionAlLado(position)
+            self.moverA(direccionActual.posicionAlLado(position))
         }
     }
 
