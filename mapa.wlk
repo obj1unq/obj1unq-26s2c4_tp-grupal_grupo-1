@@ -43,9 +43,10 @@ object v {
 object e {
     method construirEn(posicion) {
         const lado = tablero.orientacionBorde(posicion)
-        game.addVisual(new Pared(position = posicion, image = "puerta-entrada-" + lado.texto() + ".png"))
+        const imagen = "puerta-cerrada-" + lado.texto() + ".png"
+        game.addVisual(new Pared(position = posicion, image = imagen))
     }
-}
+} 
 
 object s {
     method construirEn(posicion) {
