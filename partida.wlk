@@ -19,12 +19,20 @@ object marcador {
         salasCompletadas = 0
     }
 
-    method puntaje() = enemigosVencidos.sum({ enemigo => enemigo.puntos() }) + salasCompletadas * 200
+    method puntaje() {
+        const puntosEnemigos = enemigosVencidos.sum({ enemigo => enemigo.puntos() })
+        return puntosEnemigos + salasCompletadas * 200
+    }
 }
 
 object pantallaInicio {
-    method position() = game.at(0, 0)
-    method image() = "portada.png"
+    method position() {
+        return game.at(0, 0)
+    }
+
+    method image() {
+        return "portada.png"
+    }
 }
 
 object partida {
@@ -43,8 +51,7 @@ object partida {
         registro.reiniciar()
         link.reiniciar()
         indiceSalaActual = 0
-        sonido.iniciarMusica()
-        nivel.cargarSala(salas.get(indiceSalaActual))
+        self.cargarSalaActual()
     }
 
     method completarSala() {
@@ -52,9 +59,23 @@ object partida {
         indiceSalaActual += 1
         if (indiceSalaActual < salas.size()) {
             sonido.salaCompletada()
-            nivel.cargarSala(salas.get(indiceSalaActual))
+            self.cargarSalaActual()
         } else {
             self.ganar()
+        }
+    }
+
+    method cargarSalaActual() {
+        const sala = salas.get(indiceSalaActual)
+        self.actualizarMusicaPara(sala)
+        nivel.cargarSala(sala)
+    }
+
+    method actualizarMusicaPara(sala) {
+        if (sala == sala4) {
+            sonido.iniciarMusicaJefe()
+        } else {
+            sonido.iniciarMusica()
         }
     }
 
