@@ -4,6 +4,7 @@ import objetos.*
 import enemigos.*
 import mapa.*
 import partida.*
+import hud.*
 
 describe "group of tests for link" {
     method initialize() {
@@ -381,17 +382,6 @@ describe "tests de items, bombas y vida de link" {
         assert.equals(0, link.bombas())
     }
 
-    test "la pocion vuelve invulnerable a Link frente a ataques" {
-        link.agarrarPocion()
-        link.seleccionarPocion()
-        link.usarItemSeleccionado()
-
-        assert.equals(0, link.pociones())
-        assert.that(link.invulnerable())
-
-        link.recibirAtaque(2)
-        assert.equals(3, link.corazones())
-    }
 
     test "link no supera el maximo de 5 corazones y queda invulnerable tras recibir danio" {
         link.curar(10)
@@ -472,8 +462,15 @@ describe "tests de puertas y puntaje" {
         assert.equals(puntajeInicial + 300, marcador.puntaje())
     }
 }
-
 describe "tests de flechas y proyectiles" {
+    method initialize() {
+        spawner.detenerEnemigos()
+        game.clear()
+        game.height(15)
+        game.width(20)
+        link.reiniciar()
+    }
+
     test "si un enemigo avanza a la celda de una flecha recibe el impacto y no pasa de largo" {
         link.position(game.at(2, 5))
         const flecha = new Flecha(position = game.at(5, 5), direccion = derecha)
@@ -501,7 +498,7 @@ describe "tests de flechas y proyectiles" {
     }
 }
 
-describe "tests de pocion de invulnerabilidad" {
+describe "tests de pocion y cofres garantizados" {
     method initialize() {
         spawner.detenerEnemigos()
         game.clear()
@@ -524,5 +521,56 @@ describe "tests de pocion de invulnerabilidad" {
 
         link.recibirAtaque(2)
         assert.equals(3, link.corazones())
+    }
+
+    test "el cofre de sala 2 suelta una bomba y el de sala 3 una pocion" {
+        c.construirEn(game.at(5, 6))
+        link.position(game.at(5, 5))
+        link.direccionActual(arriba)
+        link.interactuar()
+        link.mover(arriba)
+        assert.equals(1, link.bombas())
+
+        u.construirEn(game.at(8, 6))
+        link.position(game.at(8, 5))
+        link.direccionActual(arriba)
+        link.interactuar()
+        link.mover(arriba)
+        assert.equals(1, link.pociones())
+    }
+}
+
+describe "tests del hud" {
+    method initialize() {
+        spawner.detenerEnemigos()
+        game.clear()
+        game.height(15)
+        game.width(20)
+        link.reiniciar()
+    }
+
+    test "los corazones del hud reflejan la vida actual de Link" {
+        const corazon3 = new CorazonHud(position = game.at(2, 14), numero = 3)
+        const corazon4 = new CorazonHud(position = game.at(3, 14), numero = 4)
+
+        assert.equals("corazon.png", corazon3.image())
+        assert.equals("corazon-vacio.png", corazon4.image())
+
+        link.curar(1)
+        assert.equals("corazon.png", corazon4.image())
+    }
+
+    test "el contador de item resalta el item seleccionado" {
+        const contadorBomba = new ContadorItemHud(position = game.at(10, 14), item = itemBomba, cantidad = { link.bombas() })
+        const contadorPocion = new ContadorItemHud(position = game.at(13, 14), item = itemPocion, cantidad = { link.pociones() })
+
+        assert.equals("[0]", contadorBomba.text())
+        assert.equals("FFD700FF", contadorBomba.textColor())
+        assert.equals("0", contadorPocion.text())
+
+        link.seleccionarPocion()
+        assert.equals("0", contadorBomba.text())
+        assert.equals("[0]", contadorPocion.text())
+        assert.equals("FFD700FF", contadorPocion.textColor())
     }
 }

@@ -4,6 +4,7 @@ import objetos.*
 import enemigos.*
 import partida.*
 import sonido.*
+import hud.*
 
 object p {
     method construirEn(posicion) {
@@ -377,37 +378,6 @@ object fabricanteJefe inherits FabricanteEnemigo {
     }
 }
 
-object hud inherits ElementoEscenario(position = game.at(10, 14)) {
-    const jugador = link
-    const registro = marcador
-
-    method text() {
-        return "HP:" + jugador.corazones().toString()
-            + " Flechas:" + jugador.flechas().toString()
-            + " Llave:" + self.textoLlave()
-            + " B:" + jugador.bombas().toString()
-            + " P:" + jugador.pociones().toString()
-            + " [" + jugador.nombreItemSeleccionado() + "]"
-            + " Pts:" + registro.puntaje().toString()
-    }
-
-    method textoLlave() {
-        return if (jugador.tieneLlave()) "sí" else "no"
-    }
-
-    method textColor() {
-        return "FFFFFFFF"
-    }
-
-    override method esAtravesable() {
-        return false
-    }
-
-    override method detieneProyectil() {
-        return false
-    }
-}
-
 object nivel {
     const jugador = link
 
@@ -436,7 +406,7 @@ object nivel {
         game.addVisual(jugador)
         self.poblarAlAzar(filas)
         spawner.redibujarPersonajes()
-        game.addVisual(hud)
+        hud.mostrar()
         jugador.activarInvulnerabilidad(1500)
         self.configurarTeclas()
     }

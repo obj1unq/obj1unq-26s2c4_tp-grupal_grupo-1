@@ -60,6 +60,7 @@ object link inherits Personaje(position = game.at(0, 1)) {
     method bombas() = bombas
     method pociones() = pociones
     method nombreItemSeleccionado() = itemSeleccionado.nombre()
+    method tieneSeleccionado(item) = itemSeleccionado == item
     method tieneLlave() = tieneLlave
     method corazones() = corazones
     method invulnerable() = invulnerable or aspecto.esInvulnerable()
