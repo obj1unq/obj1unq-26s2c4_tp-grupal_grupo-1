@@ -38,10 +38,12 @@ object link inherits Personaje(position = game.at(0, 1)) {
     var bombas = 0
     var pociones = 0
     var itemSeleccionado = itemBomba
+    var aspecto = aspectoNormal
+    var idPocion = 0
 
     const juego = partida
 
-    override method nombreImagen() = "link"
+    override method nombreImagen() = aspecto.nombreImagen()
 
     method flechas() = flechas
     method tieneFlechas() = flechas > 0
@@ -60,7 +62,7 @@ object link inherits Personaje(position = game.at(0, 1)) {
     method nombreItemSeleccionado() = itemSeleccionado.nombre()
     method tieneLlave() = tieneLlave
     method corazones() = corazones
-    method invulnerable() = invulnerable
+    method invulnerable() = invulnerable or aspecto.esInvulnerable()
     method sinCorazones() = corazones == 0
 
     method agarrarBomba() { bombas += 1 }
@@ -92,8 +94,19 @@ object link inherits Personaje(position = game.at(0, 1)) {
     method usarPocion() {
         if (pociones > 0) {
             pociones -= 1
-            self.activarInvulnerabilidad(5000)
+            self.activarPocion(5000)
         }
+    }
+
+    method activarPocion(duracion) {
+        idPocion += 1
+        const idActual = idPocion
+        aspecto = aspectoMetalico
+        game.schedule(duracion, {
+            if (idPocion == idActual) {
+                aspecto = aspectoNormal
+            }
+        })
     }
 
     method activarInvulnerabilidad(duracion) {
@@ -143,7 +156,7 @@ object link inherits Personaje(position = game.at(0, 1)) {
     }
 
     override method recibirAtaque(danio) {
-        if (not invulnerable) {
+        if (not self.invulnerable()) {
             self.perderCorazones(danio)
         }
     }
@@ -164,6 +177,8 @@ object link inherits Personaje(position = game.at(0, 1)) {
         tieneLlave = false
         corazones = 3
         invulnerable = false
+        aspecto = aspectoNormal
+        idPocion += 1
         flechas = 10
         bombas = 0
         pociones = 0
@@ -456,4 +471,14 @@ object itemPocion {
     method usar(personaje) {
         personaje.usarPocion()
     }
+}
+
+object aspectoNormal {
+    method nombreImagen() = "link"
+    method esInvulnerable() = false
+}
+
+object aspectoMetalico {
+    method nombreImagen() = "link-metal"
+    method esInvulnerable() = true
 }
