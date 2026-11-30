@@ -243,10 +243,10 @@ class BombaActiva inherits ElementoEscenario {
     }
 
     method explotar() {
-    if (game.hasVisual(self)) {
-        sonido.explosion()
-        self.quitarDelTablero()
-        self.posicionesAfectadas().forEach({ pos => self.detonarEn(pos) })
+        if (game.hasVisual(self)) {
+            sonido.explosion()
+            self.quitarDelTablero()
+            self.posicionesAfectadas().forEach({ pos => self.detonarEn(pos) })
         }
     }
 

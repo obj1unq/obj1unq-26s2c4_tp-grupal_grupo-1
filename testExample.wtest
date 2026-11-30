@@ -574,3 +574,29 @@ describe "tests del hud" {
         assert.equals("FFD700FF", contadorPocion.textColor())
     }
 }
+
+describe "tests de jefe" {
+
+    method initialize() {
+        spawner.detenerEnemigos()
+        game.clear()
+        game.height(15)
+        game.width(20)
+        link.reiniciar()
+    }
+
+    test "el jefe no repite el ataque de fuego en cooldown y lanza tridente" {
+        link.position(game.at(9, 8))
+        const jefe = new Jefe(position = game.at(9, 10))
+        game.addVisual(link)
+        game.addVisual(jefe)
+
+        jefe.moverse()
+        assert.equals("jefe-ataque-area-1.png", jefe.image())
+
+        jefe.volverAActivo()
+        jefe.moverse()
+
+        assert.equals("jefe-tridente.png", jefe.image())
+    }
+}

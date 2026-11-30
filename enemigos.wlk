@@ -428,13 +428,13 @@ class Jefe inherits EnemigoADistancia {
     }
 
     method ejecutarTurno() {
-    direccionActual = tablero.direccionHacia(position, objetivo.position())
-    if (self.puedeAtacarEnArea()) {
-        self.iniciarAtaqueEnArea()
-    } else if (self.puedeDispararDesde(position)) {
-        self.iniciarLanzamientoTridente()
-    } else {
-        self.desplazarse()
+        direccionActual = tablero.direccionHacia(position, objetivo.position())
+        if (self.puedeAtacarEnArea()) {
+            self.iniciarAtaqueEnArea()
+        } else if (self.puedeDispararDesde(position)) {
+            self.iniciarLanzamientoTridente()
+        } else {
+            self.desplazarse()
     }
 }
 
