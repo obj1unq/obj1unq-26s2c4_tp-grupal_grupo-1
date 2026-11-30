@@ -388,6 +388,7 @@ class OleadaDeFuego {
 class Jefe inherits EnemigoADistancia {
     var modo = activoJefe
     var yaSeRegenero = false
+    var ataqueAreaEnCooldown = false
 
     override method nombreImagen() = "jefe"
     override method sufijoImagen() = modo.sufijoImagen(self)
@@ -427,16 +428,18 @@ class Jefe inherits EnemigoADistancia {
     }
 
     method ejecutarTurno() {
-        direccionActual = tablero.direccionHacia(position, objetivo.position())
-        if (self.objetivoCerca()) {
-            self.iniciarAtaqueEnArea()
-        } else if (self.puedeDispararDesde(position)) {
-            self.iniciarLanzamientoTridente()
-        } else {
-            self.desplazarse()
-        }
+    direccionActual = tablero.direccionHacia(position, objetivo.position())
+    if (self.puedeAtacarEnArea()) {
+        self.iniciarAtaqueEnArea()
+    } else if (self.puedeDispararDesde(position)) {
+        self.iniciarLanzamientoTridente()
+    } else {
+        self.desplazarse()
     }
+}
 
+    method puedeAtacarEnArea() = self.objetivoCerca() and not ataqueAreaEnCooldown
+    
     method objetivoCerca() = tablero.distancia(position, objetivo.position()) <= 4
 
     override method puedeDispararDesde(origen) {
@@ -460,6 +463,8 @@ class Jefe inherits EnemigoADistancia {
 
     method iniciarAtaqueEnArea() {
         modo = atacandoArea1Jefe
+        ataqueAreaEnCooldown = true
+        self.programarSiSigueVivo(5000, { ataqueAreaEnCooldown = false })
         self.programarSiSigueVivo(220, { modo.siguienteFase(self) })
     }
 

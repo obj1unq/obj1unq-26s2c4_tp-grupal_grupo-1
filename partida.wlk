@@ -61,25 +61,32 @@ object partida {
     method ganar() {
         sonido.detenerMusica()
         sonido.victoria()
-        self.terminar("¡GANASTE!")
+        self.terminar("¡GANASTE!", "FFD700FF")
     }
 
     method perder() {
         sonido.detenerMusica()
         sonido.gameOver()
-        self.terminar("GAME OVER")
+        self.terminar("GAME OVER", "FF4C4CFF")
     }
 
-    method terminar(mensaje) {
+    method terminar(mensaje, colorTitulo) {
         spawner.detenerEnemigos()
         game.clear()
+        const centro = game.center()
         game.addVisual(new Cartel(
-            position = game.center(),
-            text = mensaje + "   Puntaje: " + registro.puntaje().toString()
+            position = game.at(centro.x(), centro.y() + 2),
+            text = mensaje,
+            textColor = colorTitulo
         ))
         game.addVisual(new Cartel(
-            position = game.at(game.center().x(), game.center().y() - 2),
-            text = "Presioná L para reiniciar"
+            position = centro,
+            text = "Puntaje final: " + registro.puntaje().toString()
+        ))
+        game.addVisual(new Cartel(
+            position = game.at(centro.x(), centro.y() - 2),
+            text = "Presioná L para reiniciar",
+            textColor = "CCCCCCFF"
         ))
         keyboard.l().onPressDo({ self.iniciar() })
     }
@@ -88,6 +95,5 @@ object partida {
 class Cartel {
     const property position
     const property text
-
-    method textColor() = "FFFFFFFF"
+    const property textColor = "FFFFFFFF"
 }
