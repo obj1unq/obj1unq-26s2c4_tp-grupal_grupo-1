@@ -30,6 +30,7 @@ _(Git Grupal: https://docs.google.com/presentation/d/1-o5zEUfuUT72ea8q2rk8mwHSqM
 - `E`: interactuar (abrir puertas con candado y cofres).
 - `O`: Bajar volumen.
 - `P`: Subir volumen.
+- `L`: Reiniciar partida.
 
 **Armas**
 - **Espada:** ataque cuerpo a cuerpo a la celda de adelante (1 de daño).

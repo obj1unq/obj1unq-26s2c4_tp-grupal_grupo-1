@@ -500,3 +500,29 @@ describe "tests de flechas y proyectiles" {
         assert.notThat(game.hasVisual(flecha))
     }
 }
+
+describe "tests de pocion de invulnerabilidad" {
+    method initialize() {
+        spawner.detenerEnemigos()
+        game.clear()
+        game.height(15)
+        game.width(20)
+        link.reiniciar()
+    }
+
+    test "la pocion vuelve invulnerable y metalizado a Link frente a ataques" {
+        link.agarrarPocion()
+        link.seleccionarPocion()
+        link.usarItemSeleccionado()
+
+        assert.equals(0, link.pociones())
+        assert.that(link.invulnerable())
+        assert.equals("link-metal-normal-abajo.png", link.image())
+
+        link.equipar(arco)
+        assert.equals("link-metal-arco-normal-abajo.png", link.image())
+
+        link.recibirAtaque(2)
+        assert.equals(3, link.corazones())
+    }
+}
