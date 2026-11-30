@@ -31,7 +31,7 @@ object l {
 
 object c {
     method construirEn(posicion) {
-        game.addVisual(new Cofre(position = posicion, recompensa = new Llave()))
+        game.addVisual(new Cofre(position = posicion, recompensa = new Bomba()))
     }
 }
 
@@ -109,6 +109,12 @@ object k {
     }
 }
 
+object u {
+    method construirEn(posicion) {
+        game.addVisual(new Cofre(position = posicion, recompensa = new Pocion()))
+    }
+}
+
 const sala1 = [
     [p, p, p, p, p, p, p, p, p, p, p, p, p, p, p, p, p, p, p, p],
     [p, l, o, p, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, p],
@@ -145,7 +151,7 @@ const sala2 = [
 
 const sala3 = [
     [p, p, p, p, p, p, p, p, p, p, p, p, p, p, p, p, p, p, p, p],
-    [p, c, v, o, o, o, o, o, o, p, p, o, o, o, o, t, o, o, o, p],
+    [p, u, v, o, o, o, o, o, o, p, p, o, o, o, o, t, o, o, o, p],
     [p, v, v, o, o, o, o, o, o, p, p, o, o, o, o, o, o, o, o, p],
     [p, o, o, o, o, p, p, o, o, o, o, o, o, p, p, o, o, o, o, p],
     [p, o, o, o, o, p, p, o, o, o, o, o, o, p, p, o, o, o, o, p],
