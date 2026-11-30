@@ -1,5 +1,6 @@
 object sonido {
     var musicaFondo = null
+    var archivoMusicaActual = null
     var volumenGeneral = 0.5
 
     method subirVolumen() {
@@ -23,17 +24,29 @@ object sonido {
     }
 
     method iniciarMusica() {
-        self.detenerMusica()
-        musicaFondo = game.sound("loop.mp3")
-        musicaFondo.shouldLoop(true)
-        musicaFondo.volume(self.volumenMusica())
-        musicaFondo.play()
+        self.reproducirMusica("loop.mp3")
+    }
+
+    method iniciarMusicaJefe() {
+        self.reproducirMusica("boss.mp3")
+    }
+
+    method reproducirMusica(archivo) {
+        if (archivoMusicaActual != archivo) {
+            self.detenerMusica()
+            archivoMusicaActual = archivo
+            musicaFondo = game.sound(archivo)
+            musicaFondo.shouldLoop(true)
+            musicaFondo.volume(self.volumenMusica())
+            musicaFondo.play()
+        }
     }
 
     method detenerMusica() {
         if (musicaFondo != null) {
             musicaFondo.stop()
             musicaFondo = null
+            archivoMusicaActual = null
         }
     }
 
