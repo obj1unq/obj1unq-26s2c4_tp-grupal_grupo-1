@@ -42,7 +42,7 @@ object partida {
     method iniciar() {
         registro.reiniciar()
         link.reiniciar()
-        indiceSalaActual = 2
+        indiceSalaActual = 0
         sonido.iniciarMusica()
         nivel.cargarSala(salas.get(indiceSalaActual))
     }
