@@ -472,3 +472,31 @@ describe "tests de puertas y puntaje" {
         assert.equals(puntajeInicial + 300, marcador.puntaje())
     }
 }
+
+describe "tests de flechas y proyectiles" {
+    test "si un enemigo avanza a la celda de una flecha recibe el impacto y no pasa de largo" {
+        link.position(game.at(2, 5))
+        const flecha = new Flecha(position = game.at(5, 5), direccion = derecha)
+        const soldado = new Soldado(position = game.at(6, 5))
+        game.addVisual(soldado)
+        flecha.lanzar()
+
+        soldado.moverA(game.at(5, 5))
+
+        assert.notThat(game.hasVisual(flecha))
+        soldado.recibirAtaque(1)
+        assert.that(soldado.estaVencido())
+    }
+
+    test "una flecha impacta si al avanzar ya comparte celda con un enemigo" {
+        const flecha = new Flecha(position = game.at(5, 5), direccion = derecha)
+        const murcielago = new Murcielago(position = game.at(5, 5))
+        flecha.lanzar()
+        game.addVisual(murcielago)
+
+        flecha.avanzar()
+
+        assert.that(murcielago.estaVencido())
+        assert.notThat(game.hasVisual(flecha))
+    }
+}
