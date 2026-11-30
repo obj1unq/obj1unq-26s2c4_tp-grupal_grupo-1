@@ -17,6 +17,7 @@ object o {
 
 object j {
     const jugador = link
+
     method construirEn(posicion) {
         jugador.position(posicion)
     }
@@ -46,7 +47,7 @@ object e {
         const imagen = "puerta-cerrada-" + lado.texto() + ".png"
         game.addVisual(new Pared(position = posicion, image = imagen))
     }
-} 
+}
 
 object s {
     method construirEn(posicion) {
@@ -178,19 +179,46 @@ const sala4 = [
 
 object randomizer {
     method position() {
-        return game.at(
-            (1 .. game.width() - 2).anyOne(),
-            (1 .. game.height() - 3).anyOne()
-        )
+        const x = (1 .. game.width() - 2).anyOne()
+        const y = (1 .. game.height() - 3).anyOne()
+        return game.at(x, y)
     }
 
     method emptyPosition() {
+        return self.buscarPosicion(0, 50)
+    }
+
+    method posicionLejosDeLink(distanciaMinima) {
+        return self.buscarPosicion(distanciaMinima * distanciaMinima, 50)
+    }
+
+    method buscarPosicion(distanciaCuadrada, intentos) {
         const pos = self.position()
-        if (game.getObjectsIn(pos).isEmpty() and pos != link.position() and not tablero.estaAlLado(pos, link.position())) {
+        if (self.esPosicionValida(pos, distanciaCuadrada)) {
+            return pos
+        } else if (intentos > 0) {
+            return self.buscarPosicion(distanciaCuadrada, intentos - 1)
+        } else {
+            return self.fallbackPosicionLibre()
+        }
+    }
+
+    method fallbackPosicionLibre() {
+        const pos = self.position()
+        if (self.esPosicionValida(pos, 0)) {
             return pos
         } else {
-            return self.emptyPosition()
+            return self.fallbackPosicionLibre()
         }
+    }
+
+    method esPosicionValida(pos, distanciaCuadrada) {
+        const objetos = game.getObjectsIn(pos)
+        const posLink = link.position()
+        return objetos.isEmpty()
+            && pos != posLink
+            && !tablero.estaAlLado(pos, posLink)
+            && tablero.distancia(pos, posLink) > distanciaCuadrada
     }
 }
 
@@ -213,18 +241,51 @@ object spawner {
     }
 
     method spawnearEnRango(fabrica, min, max) {
-        self.spawnearVarios(fabrica, (min .. max).anyOne())
+        const cantidad = (min .. max).anyOne()
+        self.spawnearVarios(fabrica, cantidad)
     }
 
-    method registrarEnemigo(enemigo) { enemigosActivos.add(enemigo) }
-    method quitarEnemigo(enemigo) { enemigosActivos.remove(enemigo) }
-    method hayEnemigos() = not enemigosActivos.isEmpty()
+    method spawnearLejos(fabrica) {
+        const pos = randomizer.posicionLejosDeLink(6)
+        self.spawnearEn(fabrica, pos)
+    }
 
-    method registrarProyectil(proyectil) { proyectilesActivos.add(proyectil) }
-    method quitarProyectil(proyectil) { proyectilesActivos.remove(proyectil) }
+    method spawnearVariosLejos(fabrica, cantidad) {
+        (1 .. cantidad).forEach({ _ => self.spawnearLejos(fabrica) })
+    }
 
-    method registrarTrampa(trampa) { trampasActivas.add(trampa) }
-    method quitarTrampa(trampa) { trampasActivas.remove(trampa) }
+    method spawnearEnRangoLejos(fabrica, min, max) {
+        const cantidad = (min .. max).anyOne()
+        self.spawnearVariosLejos(fabrica, cantidad)
+    }
+
+    method registrarEnemigo(enemigo) {
+        enemigosActivos.add(enemigo)
+    }
+
+    method quitarEnemigo(enemigo) {
+        enemigosActivos.remove(enemigo)
+    }
+
+    method hayEnemigos() {
+        return !enemigosActivos.isEmpty()
+    }
+
+    method registrarProyectil(proyectil) {
+        proyectilesActivos.add(proyectil)
+    }
+
+    method quitarProyectil(proyectil) {
+        proyectilesActivos.remove(proyectil)
+    }
+
+    method registrarTrampa(trampa) {
+        trampasActivas.add(trampa)
+    }
+
+    method quitarTrampa(trampa) {
+        trampasActivas.remove(trampa)
+    }
 
     method detenerEnemigos() {
         enemigosActivos.forEach({ enemigo => enemigo.detenerMovimiento() })
@@ -264,7 +325,10 @@ class FabricanteEnemigo {
     }
 
     method instanciar(position)
-    method recompensaAlAzar() = [sinRecompensa, new Corazon(), new RefillFlechas()].anyOne()
+
+    method recompensaAlAzar() {
+        return [sinRecompensa, new Corazon(), new RefillFlechas()].anyOne()
+    }
 }
 
 object fabricanteVasija {
@@ -278,23 +342,33 @@ object fabricanteVasija {
 }
 
 object fabricanteSoldado inherits FabricanteEnemigo {
-    override method instanciar(position) = new Soldado(position = position, recompensa = self.recompensaAlAzar())
+    override method instanciar(position) {
+        return new Soldado(position = position, recompensa = self.recompensaAlAzar())
+    }
 }
 
 object fabricanteArquero inherits FabricanteEnemigo {
-    override method instanciar(position) = new Arquero(position = position, recompensa = self.recompensaAlAzar())
+    override method instanciar(position) {
+        return new Arquero(position = position, recompensa = self.recompensaAlAzar())
+    }
 }
 
 object fabricanteCanionero inherits FabricanteEnemigo {
-    override method instanciar(position) = new Canionero(position = position, recompensa = self.recompensaAlAzar())
+    override method instanciar(position) {
+        return new Canionero(position = position, recompensa = self.recompensaAlAzar())
+    }
 }
 
 object fabricanteMurcielago inherits FabricanteEnemigo {
-    override method instanciar(position) = new Murcielago(position = position)
+    override method instanciar(position) {
+        return new Murcielago(position = position)
+    }
 }
 
 object fabricanteJefe inherits FabricanteEnemigo {
-    override method instanciar(position) = new Jefe(position = position)
+    override method instanciar(position) {
+        return new Jefe(position = position)
+    }
 }
 
 object hud inherits ElementoEscenario(position = game.at(10, 14)) {
@@ -311,11 +385,21 @@ object hud inherits ElementoEscenario(position = game.at(10, 14)) {
             + " Pts:" + registro.puntaje().toString()
     }
 
-    method textoLlave() = if (jugador.tieneLlave()) "sí" else "no"
-    method textColor() = "FFFFFFFF"
+    method textoLlave() {
+        return if (jugador.tieneLlave()) "sí" else "no"
+    }
 
-    override method esAtravesable() = false
-    override method detieneProyectil() = false
+    method textColor() {
+        return "FFFFFFFF"
+    }
+
+    override method esAtravesable() {
+        return false
+    }
+
+    override method detieneProyectil() {
+        return false
+    }
 }
 
 object nivel {
@@ -343,9 +427,10 @@ object nivel {
         game.clear()
         self.armar(filas)
         game.addVisual(jugador)
-        self.poblarAlAzar()
+        self.poblarAlAzar(filas)
         spawner.redibujarPersonajes()
         game.addVisual(hud)
+        jugador.activarInvulnerabilidad(1500)
         self.configurarTeclas()
     }
 
@@ -360,10 +445,13 @@ object nivel {
         columnas.forEach({ x => fila.get(x).construirEn(game.at(x, y)) })
     }
 
-    method poblarAlAzar() {
+    method poblarAlAzar(filas) {
         spawner.spawnearEnRango(fabricanteVasija, 3, 6)
-        spawner.spawnearEnRango(fabricanteMurcielago, 1, 2)
-        spawner.spawnear(fabricanteSoldado)
-        spawner.spawnear([fabricanteArquero, fabricanteCanionero].anyOne())
+        if (filas != sala4) {
+            const fabricanteDistancia = [fabricanteArquero, fabricanteCanionero].anyOne()
+            spawner.spawnearEnRangoLejos(fabricanteMurcielago, 1, 2)
+            spawner.spawnearLejos(fabricanteSoldado)
+            spawner.spawnearLejos(fabricanteDistancia)
+        }
     }
 }
