@@ -42,7 +42,7 @@ object partida {
     method iniciar() {
         registro.reiniciar()
         link.reiniciar()
-        indiceSalaActual = 1
+        indiceSalaActual = 0
         sonido.iniciarMusica()
         nivel.cargarSala(salas.get(indiceSalaActual))
     }
@@ -73,7 +73,15 @@ object partida {
     method terminar(mensaje) {
         spawner.detenerEnemigos()
         game.clear()
-        game.addVisual(new Cartel(position = game.center(), text = mensaje + "   Puntaje: " + registro.puntaje().toString()))
+        game.addVisual(new Cartel(
+            position = game.center(),
+            text = mensaje + "   Puntaje: " + registro.puntaje().toString()
+        ))
+        game.addVisual(new Cartel(
+            position = game.at(game.center().x(), game.center().y() - 2),
+            text = "Presioná L para reiniciar"
+        ))
+        keyboard.l().onPressDo({ self.iniciar() })
     }
 }
 

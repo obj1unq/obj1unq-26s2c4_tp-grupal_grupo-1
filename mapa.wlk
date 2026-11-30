@@ -420,6 +420,7 @@ object nivel {
         keyboard.b().onPressDo({ jugador.usarItemSeleccionado() })
         keyboard.o().onPressDo({ sonido.bajarVolumen() })
         keyboard.p().onPressDo({ sonido.subirVolumen() })
+        keyboard.l().onPressDo({ partida.iniciar() })
     }
 
     method cargarSala(filas) {
